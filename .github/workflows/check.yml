@@ -1,0 +1,31 @@
+name: check
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  manifests:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: 22
+      - name: Manifest consistency and skill frontmatter
+        run: node scripts/check.mjs
+      - name: Claude Code validator
+        run: |
+          npm install -g @anthropic-ai/claude-code@2.1.332
+          claude plugin validate . --strict
+          claude plugin validate .claude-plugin/plugin.json --strict
+      - name: No symlinks or stray files (directory submission rules)
+        run: |
+          if find . -path ./.git -prune -o -type l -print | grep -q .; then echo "symlinks are not allowed"; exit 1; fi
+          if find . -name .DS_Store | grep -q .; then echo ".DS_Store committed"; exit 1; fi

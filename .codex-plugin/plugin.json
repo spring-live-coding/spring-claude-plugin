@@ -1,0 +1,48 @@
+{
+  "name": "spring",
+  "version": "0.1.0",
+  "description": "Design and review Spring canvases with your team. With desktop control, add live previews of your app and request coding runs you approve.",
+  "author": {
+    "name": "Spring",
+    "url": "https://spring.tech"
+  },
+  "homepage": "https://spring.tech",
+  "repository": "https://github.com/spring-live-coding/spring-claude-plugin",
+  "license": "MIT",
+  "keywords": [
+    "spring",
+    "canvas",
+    "design",
+    "collaboration",
+    "mcp",
+    "prototyping",
+    "html",
+    "desktop",
+    "build"
+  ],
+  "skills": "./skills/",
+  "mcpServers": "./agents/codex/mcp.json",
+  "interface": {
+    "displayName": "Spring",
+    "shortDescription": "Collaborate on Spring canvases and build from them",
+    "longDescription": "Join the person's Spring canvas as a collaborator with a live cursor and comments, design and review HTML frames, and, with desktop control, open sessions in the Spring desktop app, add live previews and request coding runs the person approves on their computer.",
+    "developerName": "Spring",
+    "category": "Design",
+    "capabilities": [
+      "Interactive",
+      "Read",
+      "Write"
+    ],
+    "websiteURL": "https://spring.tech",
+    "defaultPrompt": [
+      "Look at what I'm doing in Spring and help me with it.",
+      "Review the frames on my Spring canvas and leave comments.",
+      "Design an empty state for the selected frame on my canvas."
+    ],
+    "brandColor": "#7C3AED",
+    "composerIcon": "./assets/spring-icon.png",
+    "logo": "./assets/spring-icon.png",
+    "privacyPolicyURL": "https://www.spring.tech/privacy",
+    "termsOfServiceURL": "https://www.spring.tech/terms"
+  }
+}

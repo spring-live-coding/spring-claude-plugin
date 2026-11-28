@@ -1,0 +1,8 @@
+{
+  "mcpServers": {
+    "spring": {
+      "type": "http",
+      "url": "https://mcp.spring.tech/mcp"
+    }
+  }
+}

@@ -1,0 +1,4 @@
+contact_links:
+  - name: Report a security problem
+    url: https://github.com/spring-live-coding/spring-claude-plugin/security/advisories/new
+    about: Report security problems privately, not in a public issue.

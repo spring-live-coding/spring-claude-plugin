@@ -1,0 +1,33 @@
+name: Bug report
+description: Something in the Spring plugin or its skills does not work.
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Do not paste tokens, sign-in links or private canvas or chat content. Report security problems privately from the Security tab, not here.
+  - type: input
+    id: assistant
+    attributes:
+      label: Assistant and version
+      placeholder: Claude Code 2.1.332
+    validations:
+      required: true
+  - type: input
+    id: plugin-version
+    attributes:
+      label: Plugin version
+      placeholder: 0.1.0
+    validations:
+      required: true
+  - type: input
+    id: error-code
+    attributes:
+      label: Error code
+      description: The code the Spring tool returned, if any, such as `desktop_offline`.
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to reproduce
+      description: What you asked the assistant, what you expected, and what happened.
+    validations:
+      required: true

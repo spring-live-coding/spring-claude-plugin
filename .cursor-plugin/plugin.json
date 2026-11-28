@@ -1,0 +1,17 @@
+{
+  "name": "spring",
+  "displayName": "Spring",
+  "version": "0.1.0",
+  "description": "Design and review Spring canvases with your team. With desktop control, add live previews of your app and request coding runs you approve.",
+  "author": {
+    "name": "Spring",
+    "url": "https://spring.tech"
+  },
+  "homepage": "https://spring.tech",
+  "repository": "https://github.com/spring-live-coding/spring-claude-plugin",
+  "license": "MIT",
+  "keywords": ["spring", "canvas", "design", "collaboration", "mcp", "prototyping", "html", "desktop", "build"],
+  "logo": "assets/spring-icon.png",
+  "skills": "./skills/",
+  "mcpServers": "./agents/cursor/mcp.json"
+}

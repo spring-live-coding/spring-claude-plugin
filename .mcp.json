@@ -1,0 +1,12 @@
+{
+  "mcpServers": {
+    "spring": {
+      "type": "http",
+      "url": "https://mcp.spring.tech/mcp",
+      "oauth": {
+        "clientId": "01bd8891-5414-4a8c-aafb-bde25e6d33a5",
+        "callbackPort": 8765
+      }
+    }
+  }
+}

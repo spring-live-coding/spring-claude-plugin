@@ -1,0 +1,14 @@
+{
+  "name": "spring",
+  "version": "0.1.0",
+  "description": "Design and review Spring canvases with your team. With desktop control, add live previews of your app and request coding runs you approve.",
+  "contextFileName": "GEMINI.md",
+  "mcpServers": {
+    "spring": {
+      "httpUrl": "https://mcp.spring.tech/mcp",
+      "oauth": {
+        "enabled": true
+      }
+    }
+  }
+}
