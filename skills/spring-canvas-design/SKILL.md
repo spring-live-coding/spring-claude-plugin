@@ -35,7 +35,8 @@ HTML frame if your host lets you read resources.
 
 Frames render in a sandboxed iframe. Its only network access is loading Google Fonts:
 
-- Inline `<style>` and `<script>` work, and so do Google Fonts.
+- Inline `<style>` and `<script>` work, and so do Google Fonts. The browser of everyone who views the frame then
+  requests the fonts from Google, so use them only when the design needs them.
 - Images must be `data:` URIs. Every other external script, stylesheet, fetch and form is blocked.
 - Size the frame to the design (an email near 600 wide, a phone screen near 390 by 844, a desktop page near
   1440 wide) and make the page fill it.
