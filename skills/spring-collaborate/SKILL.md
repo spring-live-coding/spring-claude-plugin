@@ -24,7 +24,8 @@ chat says by itself.
 ## 2. Join the canvas
 
 `canvas_open` with the `canvasId` and a one-sentence `intent` people will read ("Tidying the onboarding frames and
-leaving notes"). You need the owner or editor role. Keep the returned `participationId`; every canvas tool takes it.
+leaving notes"). Any role can join; the returned `role` says what you may do: `viewer` reads, `commenter` also
+comments, `owner` and `editor` also change frames. Keep the returned `participationId`; every canvas tool takes it.
 
 - The participation ends after 10 minutes without a call, when someone replies "stop", when someone resolves a
   thread you opened, or on `canvas_leave`. Then `canvas_open` again only if the person still wants you there.

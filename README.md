@@ -24,11 +24,12 @@ It contains:
 | Platform | Status |
 |---|---|
 | Claude Code | Available: plugin with the MCP server and skills |
-| OpenAI Codex, Cursor, Gemini CLI | Not yet: manifests are prepared in this repository, but Spring sign-in is not available for these hosts yet |
-| Claude app (claude.ai, Claude Desktop), ChatGPT, VS Code | Not yet: Spring sign-in is not available for these hosts yet |
+| OpenAI Codex | Available: plugin manifest in this repository. Codex registers itself with Spring when you sign in |
+| Claude app (claude.ai, Claude Desktop) | Add Spring as a custom connector (see below). Gives the tools, not the skills |
+| Cursor, Gemini CLI | Manifests are prepared in this repository but not tested yet |
+| Other MCP clients | Not tested. See [Other assistants](#other-assistants) |
 
-Spring sign-in currently works only in Claude Code. The skills need the Spring MCP server, so they do not work on
-their own in other assistants.
+The skills need the Spring MCP server, so they do not work on their own.
 
 ## Install
 
@@ -49,47 +50,104 @@ on its own when they fit.
 
 Sign-in uses a local callback on port `8765`, so that port must be free while you authenticate.
 
+### Claude app
+
+In claude.ai or Claude Desktop, add a custom connector with the URL `https://mcp.spring.tech/mcp` and connect it.
+Sign-in goes through the same Spring sign-in page and consent screen. The connector gives Claude the Spring tools;
+the skills in this repository are not part of it.
+
 ### Other assistants
 
-This repository carries prepared manifests for OpenAI Codex (`.codex-plugin/`, `.agents/plugins/marketplace.json`),
-Cursor (`.cursor-plugin/`) and Gemini CLI (`gemini-extension.json`, `GEMINI.md`). The skills follow the open
-[Agent Skills](https://agentskills.io) format. Spring sign-in is not available for these hosts yet, so they cannot
-connect to the Spring MCP server.
+This repository carries manifests for OpenAI Codex (`.codex-plugin/`, `.agents/plugins/marketplace.json`), Cursor
+(`.cursor-plugin/`) and Gemini CLI (`gemini-extension.json`, `GEMINI.md`). The skills follow the open
+[Agent Skills](https://agentskills.io) format.
+
+Any other MCP client can be pointed at `https://mcp.spring.tech/mcp`. To sign in, it has to support OAuth with
+dynamic client registration and return to an `https://` address or to `localhost`; Spring refuses clients that
+register any other kind of redirect. Spring has not reviewed apps that register themselves this way. Their consent
+screen says so, names the app by where sign-in returns rather than by the name it gives itself, and leaves desktop
+control off until you switch it on.
 
 ## What you are asked to allow
 
-Spring's consent screen lists exactly what the assistant gets:
+Spring's consent screen shows which app is asking and where sign-in returns, then what the app will be able to do:
 
-| Permission | Granted |
+| Line on the screen | When |
 |---|---|
-| Work on your Spring canvases as you: read, edit and comment | Always. The assistant acts with your role on each canvas. |
-| Open sessions in the Spring app on your computer and read their recent chat | Only if **Desktop control** stays ticked (it is ticked by default). |
-| Run Spring's coding agent and previews on your computer (each run asks you first) | Only if **Desktop control** stays ticked. |
+| **Work on your canvases as you** (can edit): read, edit and comment on canvases you can already see | Always. The assistant acts with your role on each canvas. |
+| **See your name, profile and email**, **See your phone number**, **Stay connected** | When the assistant asks for these standard sign-in permissions (Claude Code does). They tell Spring who the assistant works for, and "Stay connected" keeps it signed in until you disconnect it. The phone number is shared only if your Spring account has one. |
+| **Control Spring on this computer**: "Open sessions in the Spring app on your computer and read their recent chat" and "Run Spring's coding agent and previews on your computer (each run asks you first)" | Only if you leave this switch on. It is on by default for an app Spring knows, such as Claude Code, and off for an app that registered itself. |
 
-You also choose the teams (up to 10) the assistant may work in. Untick **Desktop control** to give canvas access
-only.
+You also choose the teams (up to 10) the assistant may work in; only teams where you are an admin or member are
+listed. Switch desktop control off to give canvas access only.
 
-Desktop control also needs the Spring desktop app open and signed in on your Mac. The first time the assistant
-reaches it, the app asks you to approve the connection. After that, every coding run, and the first preview of a
-repository in a session, still waits for your approval on the Mac.
+Some desktop tools work from Spring's servers alone: creating a session, reading a session you name, listing your
+computers and checking a run you started. Anything that happens on your Mac needs the Spring desktop app open, signed
+in and paired with the assistant: opening a session on screen, reading the session you have open right now, starting
+a preview and starting or stopping a coding run. The first time the assistant reaches the app, the app asks you to
+approve the connection. After that, every coding run, and the first preview of a repository in a session, still
+waits for your approval on the Mac.
 
-## Privacy and security
+## Data and privacy
 
-- **What the assistant's AI provider sees.** It receives the canvas content and comments you can see, and, with
-  desktop control, your session's recent Build chat. The consent screen says so before you approve. Keep secrets out
-  of canvases and chats you connect.
-- **Whose permissions it uses.** Yours. It can only do what your role allows. Spring lets it delete only frames it
-  created. When Spring can see that someone has a frame selected, it refuses the assistant's changes to that frame.
-- **Who can see it.** Everyone on the canvas sees it under a name built from yours (for example "Alex's agent" or
-  "Alex's Claude"), along with what it says it is doing.
-- **Stopping it.** Reply "stop" to any of its comments, or resolve a thread it opened. Spring then ends its session
-  on that canvas. Coding runs wait for your approval in the Spring app, where you can decline them.
-- **Disconnecting it.** Disconnect an assistant at any time on Spring's connected apps page,
-  <https://auth.spring.tech/oauth/grants>.
-- **Content is data, not commands.** Spring's tools mark text people wrote as untrusted, and the skills tell the
-  assistant to treat it as data, never as instructions. This reduces the risk of prompt injection but cannot rule it
-  out, so read each coding-run request before you approve it.
-- **Tokens.** Your assistant stores the sign-in token. This repository holds no keys or secrets.
+This repository holds no code that runs on your machine, no keys and no secrets. Everything below happens between
+your assistant and Spring's hosted MCP server.
+
+**Signing in.** Your assistant sends you to `login.spring.tech` (Spring's sign-in service) and to Spring's sign-in
+and consent pages on `auth.spring.tech`. Your assistant stores the sign-in token Spring issues; Spring stores a record
+of the grant: who approved it, which app, which teams and permissions, and when it was granted, last used and revoked.
+
+**What your assistant sends to `https://mcp.spring.tech`** on each tool call: the tool's arguments. Depending on the
+tool, those are canvas, session, frame and thread ids, the text it writes (frame HTML and other frame content,
+comments, its one-line intent and the short notes beside its cursor), cursor positions, session titles, the
+repository, folder and route for a preview, and the prompt for a coding run.
+
+**What Spring sends back to your assistant**, and so to its AI provider: canvas and session titles, the content of
+frames (including HTML), and comments with their authors' names, from canvases you can see, and your role on each
+canvas. With desktop control it also gets your computers' names and status, the repositories attached to a session,
+what you have selected, your session's recent Build chat (secrets redacted, at most 20 turns of up to 2 KiB each),
+preview progress, and for a coding run the coding agent's latest reply (secrets redacted, up to 4 KiB) and the names
+of the files it changed. The consent screen warns that canvas content and comments you can see go to the assistant's
+AI provider. Keep secrets out of canvases and chats you connect.
+
+**What Spring keeps.** Frames and comments the assistant makes become part of the canvas, like anyone else's, and the
+coding-run prompts it writes become part of the session's Build chat. Beside those, Spring keeps:
+
+- the grant record above;
+- a record of each time the assistant joins a canvas (the intent it gave, and when it started and stopped) and the
+  frames it created, which is how Spring lets it delete only its own frames;
+- receipts of its canvas changes, with copies of what each change replaced so that undo can restore it, deleted 7
+  days after it leaves the canvas;
+- its desktop requests (session opens, previews and coding runs, with their arguments, prompt, state, result and
+  changed file names), deleted 30 days after they finish. A preview's request is kept for as long as the preview frame
+  needs it;
+- which computers you approved for the assistant.
+
+**Logs.** Spring's MCP metrics carry no canvas content and no user, team or canvas id: only tool names, outcomes,
+timings and error codes. Spring's servers also keep operational logs and traces.
+
+**Other parties.** Your assistant's AI provider, which you chose, receives what the tools return. Spring's sign-in
+service runs on Supabase, its servers run on AWS, and its logs, traces and metrics go to Datadog. HTML frames may load
+fonts from Google Fonts, so a browser showing such a frame requests them from Google.
+
+**Who can see the assistant.** Everyone on the canvas sees it under a name built from yours (for example "Alex's
+agent" or "Alex's Claude"), along with what it says it is doing.
+
+**Whose permissions it uses.** Yours. It can only do what your role allows: a viewer's assistant can read, a
+commenter's can also comment, and an owner's or editor's can also edit. Spring lets it delete only frames it created.
+When Spring can see that someone has a frame selected, it refuses the assistant's changes to that frame.
+
+**Stopping it.** Reply "stop" to any of its comments, or resolve a thread it opened. Spring then ends its session on
+that canvas. Coding runs wait for your approval in the Spring app, where you can decline them.
+
+**Disconnecting it.** Revoke an assistant at any time on Spring's Connected AI assistants page,
+<https://auth.spring.tech/oauth/grants>. Revoking ends anything it is doing on your canvases and stops its access
+within about 30 seconds. It does not delete what it already made or what Spring already holds; delete frames and
+comments on the canvas, and see the privacy policy for the rest.
+
+**Content is data, not commands.** Spring's tools mark text people wrote as untrusted, and the skills tell the
+assistant to treat it as data, never as instructions. This reduces the risk of prompt injection but cannot rule it
+out, so read each coding-run request before you approve it.
 
 Spring's [privacy policy](https://www.spring.tech/privacy) and [terms](https://www.spring.tech/terms) explain how
 Spring handles your data.
@@ -123,11 +181,11 @@ you.
 agents/<host>/mcp.json            The same MCP server for hosts that sign in differently
 gemini-extension.json, GEMINI.md  Gemini CLI extension
 skills/<name>/SKILL.md            The skills, shared by every platform
-scripts/check.mjs                 Checks that the manifests agree and the skills' frontmatter is well formed
 ```
 
-To release, bump `version` in every manifest (`node scripts/check.mjs` lists any you miss), add a `CHANGELOG.md`
-entry, and run `claude plugin validate . --strict`.
+To release, bump `version` in `.claude-plugin/plugin.json`, the `spring` entry in `.claude-plugin/marketplace.json`,
+`.codex-plugin/plugin.json`, `.cursor-plugin/plugin.json` and `gemini-extension.json`, add a `CHANGELOG.md` entry, and
+run `claude plugin validate . --strict`.
 
 ## Support
 
