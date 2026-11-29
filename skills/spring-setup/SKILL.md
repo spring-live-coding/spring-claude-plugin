@@ -19,7 +19,8 @@ The server uses OAuth. Nothing is stored in the plugin; the host keeps the token
 - **Claude app (claude.ai, Claude Desktop):** the person adds a custom connector with the URL
   `https://mcp.spring.tech/mcp` and connects it.
 - **Other hosts:** use the host's own way to connect an MCP server over OAuth. Spring accepts hosts that register
-  themselves (OAuth dynamic client registration) and return to an `https://` address or to `localhost`. OpenAI Codex
+  themselves (OAuth dynamic client registration) with redirects that are all `https://` on a domain name or `http://`
+  on this computer (`localhost`, `127.0.0.1`, `[::1]`). OpenAI Codex
   is tested; others are not, so if sign-in fails, say so plainly rather than guessing at a fix.
 
 The person signs in to Spring, then sees Spring's consent screen. Tell them what it shows, so they can decide:
