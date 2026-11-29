@@ -6,9 +6,11 @@ compatibility: Requires the Spring MCP server with desktop control granted, and 
 
 # Build from the canvas
 
-These tools need desktop control (granted on the consent screen) and the Spring desktop app open, signed in and
-paired on the person's computer. If they are missing or fail with `insufficient_scope`, `desktop_not_paired` or
-`desktop_offline`, use the `spring-setup` skill.
+These tools need desktop control (granted on the consent screen). `session_create`, `session_context` with a
+`sessionId`, and the status tools work from Spring's servers alone; opening a session on screen, reading the current
+session, previews and coding runs also need the Spring desktop app open, signed in and paired on the person's
+computer. If the tools are missing or fail with `insufficient_scope`, `desktop_not_paired` or `desktop_offline`, use
+the `spring-setup` skill.
 
 Spring's coding agent runs on the person's computer, in the session's Build chat, against their repository. You do
 not edit their code through Spring: you write the request, the person approves it, and the agent makes the change.
