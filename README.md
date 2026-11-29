@@ -63,8 +63,9 @@ This repository carries manifests for OpenAI Codex (`.codex-plugin/`, `.agents/p
 [Agent Skills](https://agentskills.io) format.
 
 Any other MCP client can be pointed at `https://mcp.spring.tech/mcp`. To sign in, it has to support OAuth with
-dynamic client registration and return to an `https://` address or to `localhost`; Spring refuses clients that
-register any other kind of redirect. Spring has not reviewed apps that register themselves this way. Their consent
+dynamic client registration, and every redirect it registers has to be `https://` on a domain name or `http://` on
+this computer (`localhost`, `127.0.0.1` or `[::1]`). Spring refuses a client that registers any other kind, such as a
+custom URL scheme or an IP address. Spring has not reviewed apps that register themselves this way. Their consent
 screen says so, names the app by where sign-in returns rather than by the name it gives itself, and leaves desktop
 control off until you switch it on.
 
@@ -75,16 +76,17 @@ Spring's consent screen shows which app is asking and where sign-in returns, the
 | Line on the screen | When |
 |---|---|
 | **Work on your canvases as you** (can edit): read, edit and comment on canvases you can already see | Always. The assistant acts with your role on each canvas. |
-| **See your name, profile and email**, **See your phone number**, **Stay connected** | When the assistant asks for these standard sign-in permissions (Claude Code does). They tell Spring who the assistant works for, and "Stay connected" keeps it signed in until you disconnect it. The phone number is shared only if your Spring account has one. |
+| **See your name, profile and email**, **See your phone number**, **Stay connected** | When the assistant asks for these standard sign-in permissions (Claude Code does). They let the assistant's app read those account details, so it knows who it works for, and "Stay connected" keeps it signed in until you disconnect it. The phone number is shared only if your Spring account has one. |
 | **Control Spring on this computer**: "Open sessions in the Spring app on your computer and read their recent chat" and "Run Spring's coding agent and previews on your computer (each run asks you first)" | Only if you leave this switch on. It is on by default for an app Spring knows, such as Claude Code, and off for an app that registered itself. |
 
 You also choose the teams (up to 10) the assistant may work in; only teams where you are an admin or member are
 listed. Switch desktop control off to give canvas access only.
 
 Some desktop tools work from Spring's servers alone: creating a session, reading a session you name, listing your
-computers and checking a run you started. Anything that happens on your Mac needs the Spring desktop app open, signed
-in and paired with the assistant: opening a session on screen, reading the session you have open right now, starting
-a preview and starting or stopping a coding run. The first time the assistant reaches the app, the app asks you to
+computers, checking a run you started and asking to stop one. Anything that happens on your Mac needs the Spring
+desktop app open, signed in and paired with the assistant: opening a session on screen, reading the session you have
+open right now, starting a preview and starting a coding run. A stop for a run already in progress takes effect when
+the app picks it up. The first time the assistant reaches the app, the app asks you to
 approve the connection. After that, every coding run, and the first preview of a repository in a session, still
 waits for your approval on the Mac.
 
@@ -116,15 +118,16 @@ coding-run prompts it writes become part of the session's Build chat. Beside tho
 - the grant record above;
 - a record of each time the assistant joins a canvas (the intent it gave, and when it started and stopped) and the
   frames it created, which is how Spring lets it delete only its own frames;
-- receipts of its canvas changes, with copies of what each change replaced so that undo can restore it, deleted 7
-  days after it leaves the canvas;
+- receipts of its canvas changes, with copies of what each change replaced so that undo can restore it, cleaned up
+  once it has been off the canvas for 7 days;
 - its desktop requests (session opens, previews and coding runs, with their arguments, prompt, state, result and
-  changed file names), deleted 30 days after they finish. A preview's request is kept for as long as the preview frame
+  changed file names), cleaned up 30 days after they finish. A preview's request is kept for as long as the preview frame
   needs it;
 - which computers you approved for the assistant.
 
-**Logs.** Spring's MCP metrics carry no canvas content and no user, team or canvas id: only tool names, outcomes,
-timings and error codes. Spring's servers also keep operational logs and traces.
+**Logs.** Spring's MCP tool metrics carry no canvas content and no user, team or canvas id; they record things like
+tool names, outcomes, timings, counts and error codes. Sign-in and consent events are recorded with your account id.
+Spring's servers also keep operational logs and traces.
 
 **Other parties.** Your assistant's AI provider, which you chose, receives what the tools return. Spring's sign-in
 service runs on Supabase, its servers run on AWS, and its logs, traces and metrics go to Datadog. HTML frames may load
