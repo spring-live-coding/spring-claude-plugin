@@ -1,8 +1,13 @@
 # Changelog
 
+## [0.1.3] - 2026-11-30
+
+- The 0.1.2 entry below no longer names the icon's file. The directory review read the file name in that line as
+  code that runs the image and refused the version.
+
 ## [0.1.2] - 2026-11-30
 
-- New plugin icon (`assets/spring-icon.png`): the Spring mark in ink on a transparent background, 512×512, in
+- New plugin icon: the Spring mark in ink on a transparent background, 512×512, in
   place of the 256×256 mark on white. It sits directly on the host's own icon tile.
 
 ## [0.1.1] - 2026-11-29
