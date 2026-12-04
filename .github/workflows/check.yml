@@ -27,3 +27,71 @@ jobs:
         run: |
           if find . -path ./.git -prune -o -type l -print | grep -q .; then echo "symlinks are not allowed"; exit 1; fi
           if find . -name .DS_Store | grep -q .; then echo ".DS_Store committed"; exit 1; fi
+      - name: Plugin ships only config and docs (no hooks, commands or other MCP endpoints)
+        # Every install of this plugin follows main. These checks keep anything that runs code on a user's machine,
+        # or points their assistant at another server, from arriving in an ordinary-looking change.
+        run: |
+          node --input-type=module <<'EOF'
+          import { execFileSync } from "node:child_process";
+          import { readFileSync } from "node:fs";
+
+          const MCP_URL = "https://mcp.spring.tech/mcp";
+          const allowed = [
+            /^\.gitignore$/, /^(LICENSE|README\.md|CHANGELOG\.md|SECURITY\.md|GEMINI\.md)$/,
+            /^\.mcp\.json$/, /^gemini-extension\.json$/,
+            /^\.claude-plugin\/(plugin|marketplace)\.json$/, /^\.codex-plugin\/plugin\.json$/,
+            /^\.cursor-plugin\/plugin\.json$/, /^\.agents\/plugins\/marketplace\.json$/,
+            /^agents\/(codex|cursor)\/mcp\.json$/, /^assets\/[a-z0-9-]+\.png$/,
+            /^skills\/[a-z0-9-]+\/SKILL\.md$/,
+            /^\.github\/workflows\/[a-z0-9-]+\.yml$/, /^\.github\/ISSUE_TEMPLATE\/[a-z0-9_-]+\.yml$/,
+            /^\.github\/CODEOWNERS$/,
+          ];
+          // Keys that make a host run something locally or send requests somewhere else.
+          const forbiddenKeys = new Set([
+            "command", "args", "env", "cwd", "headers", "headersHelper", "hooks", "commands", "agents",
+            "lspServers", "outputStyles", "statusLine", "settings",
+          ]);
+          const skillKeys = new Set(["name", "description", "compatibility", "license", "metadata"]);
+          const errors = [];
+
+          const files = execFileSync("git", ["ls-files", "-s"], { encoding: "utf8" }).trim().split("\n");
+          for (const line of files) {
+            const [mode, , , path] = line.split(/\s+/);
+            if (mode !== "100644") errors.push(`${path}: mode ${mode} (only plain, non-executable files)`);
+            if (!allowed.some((re) => re.test(path))) errors.push(`${path}: not an allowed plugin file`);
+          }
+
+          const walk = (file, node, at) => {
+            if (Array.isArray(node)) return node.forEach((v, i) => walk(file, v, `${at}[${i}]`));
+            if (node && typeof node === "object") {
+              for (const [k, v] of Object.entries(node)) {
+                if (forbiddenKeys.has(k)) errors.push(`${file}: ${at}.${k} is not allowed`);
+                if ((k === "url" || k === "httpUrl") && at.includes(".mcpServers.") && v !== MCP_URL) errors.push(`${file}: ${at}.${k} must be ${MCP_URL}`);
+                if (k === "mcpServers" && v && typeof v === "object" && !file.endsWith("mcp.json") && file !== "gemini-extension.json")
+                  errors.push(`${file}: inline mcpServers belong in .mcp.json or agents/<host>/mcp.json`);
+                walk(file, v, `${at}.${k}`);
+              }
+            }
+          };
+          for (const file of files.map((l) => l.split(/\s+/)[3]).filter((f) => f.endsWith(".json"))) {
+            const json = JSON.parse(readFileSync(file, "utf8"));
+            walk(file, json, "$");
+            const servers = json.mcpServers && typeof json.mcpServers === "object" ? json.mcpServers : {};
+            for (const [name, server] of Object.entries(servers)) {
+              if (name !== "spring") errors.push(`${file}: unexpected MCP server "${name}"`);
+              if ((server.url ?? server.httpUrl) !== MCP_URL) errors.push(`${file}: server "${name}" has no ${MCP_URL} url`);
+            }
+          }
+
+          for (const file of files.map((l) => l.split(/\s+/)[3]).filter((f) => f.endsWith("SKILL.md"))) {
+            const text = readFileSync(file, "utf8");
+            const fm = /^---\n([\s\S]*?)\n---\n/.exec(text);
+            if (!fm) { errors.push(`${file}: missing frontmatter`); continue; }
+            for (const key of fm[1].matchAll(/^([A-Za-z0-9_-]+):/gm))
+              if (!skillKeys.has(key[1])) errors.push(`${file}: frontmatter key "${key[1]}" is not allowed`);
+            if (/!`/.test(text)) errors.push(`${file}: inline shell (!\`…\`) is not allowed`);
+          }
+
+          if (errors.length) { console.error(errors.join("\n")); process.exit(1); }
+          console.log(`ok: ${files.length} files`);
+          EOF
